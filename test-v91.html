@@ -4351,6 +4351,7 @@ document.querySelectorAll("#periodTabs .tab").forEach(btn => {
     document.querySelectorAll("#periodTabs .tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     selectedCalDate = "";
+    entrySelected.clear();
     render();
   };
 });
@@ -4444,6 +4445,7 @@ document.querySelectorAll("#dirTabs .tab").forEach(btn => {
     document.querySelectorAll("#dirTabs .tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     dirFilter = btn.dataset.dir;
+    entrySelected.clear();
     render();
   };
 });
@@ -4452,6 +4454,7 @@ document.querySelectorAll("#expTabs .tab").forEach(btn => {
     document.querySelectorAll("#expTabs .tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     expFilter = btn.dataset.exp;
+    entrySelected.clear();
     render();
   };
 });
@@ -4540,6 +4543,7 @@ document.getElementById("xlsxFileInput").onchange = async (e) => {
       if (viewMode !== "person") showPersonCal = false;
       if (viewMode !== "timeline") showTimelineCal = false;
       selectedCalDate = "";
+      entrySelected.clear();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
