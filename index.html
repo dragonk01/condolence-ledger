@@ -794,6 +794,17 @@
   .phone-badge { font-family: 'JetBrains Mono', Pretendard, monospace; font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
   .checkbox-wrap { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; }
   input.cb { width: 20px !important; height: 20px; padding: 0 !important; margin: 0; accent-color: var(--accent); flex: 0 0 auto; }
+  /* ===== v9.1: 기간별 내역 선택·행 클릭 상세·연락처 연동 ===== */
+  .list-select-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  .list-select-bar .section-sub { flex: 1 1 140px; }
+  .item[data-entry-id] { cursor: pointer; }
+  .item[data-entry-id]:active { background: var(--bg); }
+  .item.selected-card { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .entry-cb-wrap { padding: 2px; min-width: 30px; min-height: 30px; justify-content: center; flex: 0 0 auto; }
+  .sync-cand-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 9px; background: var(--bg); border-radius: 9px; font-size: 13px; }
+  .sync-cand-row .dr-main { flex: 1; min-width: 0; }
+  .sync-cand-row.existing { opacity: 0.85; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
   .modal-box.mid { max-width: 560px; }
   .modal-box.wide { max-width: 720px; }
   .modal-box { max-height: 90vh; overflow-y: auto; }
@@ -1635,10 +1646,61 @@
     <div class="modal-actions">
       <button type="button" class="btn-ghost" id="printExcelBtn">📥 엑셀(.xlsx) 저장</button>
       <button type="button" class="btn-ghost" id="printWordBtn">📄 워드(.doc) 저장</button>
+      <button type="button" class="btn-ghost" id="printHtmlBtn">💾 인쇄용 HTML 파일 저장(브라우저/프린터 앱에서 인쇄)</button>
       <button type="button" class="btn-primary" id="printDoBtn">🖨️ 인쇄하기</button>
       <button type="button" class="btn-ghost" data-close="printModal">닫기</button>
     </div>
     <div class="section-sub">인쇄·저장을 누르면 "인쇄하시겠습니까?" / "파일을 저장하시겠습니까?"를 먼저 확인합니다.</div>
+    <div class="section-sub">앱 내 화면에서 프린터 창이 안 뜰 때는 PC 보기 전용 링크 또는 인쇄용 파일 저장을 이용해 주세요.</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="entryModal">
+  <div class="modal-box mid">
+    <div class="modal-head">
+      <span id="emTitle">🧾 내역 상세</span>
+      <button type="button" class="modal-close-x" data-close="entryModal" aria-label="닫기">✕</button>
+    </div>
+    <div id="emBody" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="contactSyncModal">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <span>📱 휴대폰 연락처 연동·가져오기</span>
+      <button type="button" class="modal-close-x" data-close="contactSyncModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="tabs" id="contactSyncTabs" style="display:flex;">
+      <button type="button" class="tab active" data-cs-tab="phone">① 피클 폰 연락처 자동 조회</button>
+      <button type="button" class="tab" data-cs-tab="file">② 파일(.vcf/.csv)로 가져오기</button>
+    </div>
+    <div id="csPhonePanel">
+      <div class="section-sub">피클 앱이 열려 있는 휴대폰 연락처에서 장부 인물의 이름을 찾아 번호를 가져옵니다. 한 번에 8명씩 나눠 조회해요.</div>
+      <div class="toolbar-row" style="margin-top:6px;">
+        <label class="checkbox-wrap"><input type="checkbox" class="cb" id="csIncludeExisting"> 연락처가 이미 있는 사람도 다시 조회</label>
+        <button type="button" class="btn-primary btn-sm" id="csFetchBtn">📇 장부 인물 연락처 조회</button>
+      </div>
+      <div class="section-sub" id="csStatus" style="margin-top:4px;"></div>
+    </div>
+    <div id="csFilePanel" style="display:none;">
+      <div class="section-sub">휴대폰 연락처 앱에서 내보낸 <b>.vcf</b>(vCard 2.1/3.0/4.0) 또는 <b>.csv</b> 파일을 선택하면 장부 인물과 자동으로 맞춰 미리보기를 보여줍니다. (GitHub Pages에서도 동작)</div>
+      <div class="toolbar-row" style="margin-top:6px;">
+        <input type="file" id="csFileInput" accept=".vcf,.vcs,.csv,.txt,text/vcard,text/csv" style="flex:1;min-width:180px;">
+      </div>
+      <div class="section-sub" id="csFileStatus" style="margin-top:4px;"></div>
+    </div>
+    <div class="toolbar-row" style="margin-top:4px;">
+      <label class="checkbox-wrap"><input type="checkbox" class="cb" id="csOverwrite"> 기존 번호가 있는 분은 새 번호로 덮어쓰기</label>
+    </div>
+    <div id="csPreview" style="display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost btn-sm" id="csSelectAllBtn">전체 선택</button>
+      <button type="button" class="btn-ghost btn-sm" id="csClearSelBtn">선택 해제</button>
+      <button type="button" class="btn-primary" id="csApplyBtn">선택 항목 장부에 저장</button>
+      <button type="button" class="btn-ghost" data-close="contactSyncModal">닫기</button>
+    </div>
+    <label class="checkbox-wrap" style="margin-top:4px;"><input type="checkbox" class="cb" id="csAutoSyncCb"> 자동 동기화: 인물·연락처 탭을 열 때 연락처 없는 분 자동 조회</label>
   </div>
 </div>
 
@@ -1983,7 +2045,7 @@ function renderDayDetail(calEntries) {
     return;
   }
   listEl.innerHTML = items.map(x => `
-    <div class="mini-row" style="background:var(--bg);padding:8px 10px;border-radius:9px;">
+    <div class="mini-row" data-entry-id="${escHtml(x.id)}" style="background:var(--bg);padding:8px 10px;border-radius:9px;cursor:pointer;">
       <span>
         <span class="tag ${x.dir}">${x.dir === "sent" ? "보냄" : "받음"}</span>
         <strong>${escHtml(x.name)}</strong>${x.sub ? ` (${escHtml(x.sub)})` : ""} · ${escHtml(x.rel)} · ${escHtml(x.kind)}
@@ -1992,6 +2054,9 @@ function renderDayDetail(calEntries) {
       <span class="amt ${x.dir}" style="font-size:13px;">${x.dir === "sent" ? "-" : "+"}${fmt(x.amt)}</span>
     </div>
   `).join("");
+  listEl.querySelectorAll(".mini-row[data-entry-id]").forEach(row => {
+    row.onclick = () => openEntryDetail(row.dataset.entryId);
+  });
 }
 
 /* ===== v9: 공용 도우미 · 연락처 · 템플릿 ===== */
@@ -2011,6 +2076,12 @@ let printCfg = null;
 let smsState = null;
 let smsPreviewKey = "";
 let editReturnPerson = "";
+let editReturnEntry = "";
+const entrySelected = new Set();
+let contactAutoSync = false;
+try { contactAutoSync = safeStorage.getItem("contact_autosync_v1") === "1"; } catch (e) {}
+let contactAutoSyncTried = false;
+let contactSyncState = { candidates: [], source: "" };
 
 function readJSON(key, fallback) {
   try { const v = safeStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
@@ -2083,6 +2154,375 @@ function getAllContactMap() {
   return m;
 }
 function contactPhone(key) { const c = getContact(key); return c && c.phone ? c.phone : ""; }
+
+/* ===== v9.1: 휴대폰 연락처 연동·가져오기 ===== */
+function normalizeKrPhone(p) {
+  let d = digitsOnly(p);
+  if (!d) return String(p || "").trim();
+  if (d.startsWith("82") && d.length >= 11) d = "0" + d.slice(2);
+  if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  if (d.length === 10) {
+    if (d.startsWith("02")) return d.slice(0, 2) + "-" + d.slice(2, 6) + "-" + d.slice(6);
+    return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+  }
+  return String(p || "").trim();
+}
+function pickPhone(phones) {
+  const arr = (phones || []).map(p => String(p || "").trim()).filter(Boolean);
+  const norm = arr.map(normalizeKrPhone).filter(p => digitsOnly(p));
+  const mobile = norm.find(p => /^01[016789]/.test(digitsOnly(p)));
+  return mobile || norm[0] || "";
+}
+function normPersonName(s) {
+  let t = String(s || "").toLowerCase().replace(/[\s\-_.()\[\]{}·]/g, "");
+  for (let i = 0; i < 2; i++) {
+    t = t.replace(/(님|씨|선생님|선생|부장님|부장|차장|과장|대리|팀장|본부장|지사장|대표님|대표|사장|이사|실장|소장|원장|박사|교수)$/g, "");
+  }
+  return t;
+}
+function decodeVCardQP(s, charset) {
+  const bytes = [];
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "=") {
+      const next = s[i + 1];
+      if (next === "\n") { i++; continue; }
+      if (next === "\r" && s[i + 2] === "\n") { i += 2; continue; }
+      const hex = s.substr(i + 1, 2);
+      if (/^[0-9A-Fa-f]{2}$/.test(hex)) { bytes.push(parseInt(hex, 16)); i += 2; continue; }
+    }
+    const code = s.charCodeAt(i);
+    if (code < 128) bytes.push(code);
+    else { const enc = new TextEncoder().encode(ch); for (let j = 0; j < enc.length; j++) bytes.push(enc[j]); }
+  }
+  const cs = String(charset || "utf-8").toLowerCase();
+  try {
+    if (/euc-?kr|ks_c_5601|cp949/.test(cs)) return new TextDecoder("euc-kr").decode(new Uint8Array(bytes));
+    return new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+  } catch (e) {
+    try { return new TextDecoder("utf-8").decode(new Uint8Array(bytes)); } catch (e2) { return s; }
+  }
+}
+function unescapeVCard(s) {
+  return String(s || "").replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+}
+function parseVCardContacts(text) {
+  const src = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const unfolded = src.replace(/\n[ \t]/g, "").replace(/=\n/g, "");
+  const lines = unfolded.split("\n");
+  const out = [];
+  let cur = null;
+  const flush = () => {
+    if (!cur) return;
+    let name = (cur.fn || "").trim();
+    if (!name && cur.nParts.length) {
+      const family = cur.nParts[0] || "";
+      const given = cur.nParts[1] || "";
+      const mid = cur.nParts[2] || "";
+      const rest = cur.nParts.slice(3).join(" ");
+      if (/^[A-Za-z]/.test(family + given)) name = [given, mid, family, rest].filter(Boolean).join(" ").trim();
+      else name = (family + given + mid).trim();
+    }
+    const phones = cur.phones.map(p => String(p || "").trim()).filter(p => digitsOnly(p));
+    if (name && phones.length) out.push({ name, phones, organization: (cur.org || "").trim() });
+    cur = null;
+  };
+  lines.forEach(rawLine => {
+    const line = rawLine.replace(/\r$/, "");
+    if (!line.trim()) return;
+    if (/^BEGIN:VCARD/i.test(line.trim())) { cur = { fn: "", nParts: [], phones: [], org: "" }; return; }
+    if (/^END:VCARD/i.test(line.trim())) { flush(); return; }
+    if (!cur) return;
+    const colon = line.indexOf(":");
+    if (colon < 0) return;
+    const head = line.slice(0, colon);
+    let val = line.slice(colon + 1);
+    const headParts = head.split(";");
+    const prop = (headParts[0] || "").trim().toUpperCase();
+    const params = headParts.slice(1).join(";").toUpperCase();
+    let charset = "utf-8";
+    const csM = params.match(/CHARSET=([^;]+)/);
+    if (csM) charset = csM[1].replace(/["']/g, "").trim();
+    if (/QUOTED-PRINTABLE/.test(params) || /=([0-9A-F]{2})/i.test(val)) val = decodeVCardQP(val, charset);
+    val = unescapeVCard(val);
+    if (prop === "FN") cur.fn = val.trim();
+    else if (prop === "N") cur.nParts = val.split(";").map(s => s.trim());
+    else if (prop === "TEL") cur.phones.push(val.trim().replace(/^tel:/i, ""));
+    else if (prop === "ORG") cur.org = val.split(";")[0].trim();
+  });
+  flush();
+  return out;
+}
+function parseContactCsv(text) {
+  const rows = parseCsvRows(text);
+  if (rows.length < 2) return [];
+  const header = rows[0].map(h => String(h || "").toLowerCase());
+  const findIdx = (kws) => header.findIndex(h => kws.some(k => h.includes(k)));
+  const cName = header.findIndex(h => !/given|family|first|last|middle|organization|company|회사|소속|조직/.test(h) && /이름|성명|name|display/.test(h));
+  const cGiven = header.findIndex(h => h.includes("given name"));
+  const cFamily = header.findIndex(h => h.includes("family name"));
+  let cOrg = findIdx(["회사", "company", "organization", "조직"]);
+  if (cOrg < 0) cOrg = findIdx(["소속"]);
+  const phoneIdxs = [];
+  header.forEach((h, i) => { if (/전화|휴대폰|phone|mobile|tel/.test(h)) phoneIdxs.push(i); });
+  if (cName < 0 && cGiven < 0 && cFamily < 0 && phoneIdxs.length === 0) {
+    return rows.map(r => ({ name: String(r[0] || "").trim(), phones: [String(r[1] || "").trim()].filter(Boolean), organization: String(r[2] || "").trim() })).filter(c => c.name && c.phones.length);
+  }
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i]; if (!r || !r.length) continue;
+    let name = cName >= 0 ? String(r[cName] || "").trim() : "";
+    if (!name && (cGiven >= 0 || cFamily >= 0)) {
+      const g = cGiven >= 0 ? String(r[cGiven] || "").trim() : "";
+      const f = cFamily >= 0 ? String(r[cFamily] || "").trim() : "";
+      name = /^[A-Za-z]/.test(g + f) ? [g, f].filter(Boolean).join(" ").trim() : (f + g).trim();
+    }
+    if (!name) continue;
+    const phones = [];
+    phoneIdxs.forEach(pi => { const v = String(r[pi] || "").trim(); if (v) phones.push(v); });
+    if (!phones.length) continue;
+    out.push({ name, phones, organization: cOrg >= 0 ? String(r[cOrg] || "").trim() : "" });
+  }
+  return out;
+}
+function buildSyncCandidates(people, contacts) {
+  const cmap = getAllContactMap();
+  const list = [];
+  people.forEach(p => {
+    const pn = normPersonName(p.name);
+    if (!pn) return;
+    const matches = [];
+    (contacts || []).forEach(c => {
+      const cn = normPersonName(c.name);
+      if (!cn) return;
+      let score = 0;
+      if (cn === pn) score = 100;
+      else if (cn.includes(pn) || pn.includes(cn)) score = 60;
+      if (!score) return;
+      if (p.sub && c.organization) {
+        const org = normPersonName(c.organization);
+        const sub = normPersonName(p.sub);
+        if (org && sub && (org.includes(sub) || sub.includes(org))) score += 30;
+      }
+      const phones = [];
+      (c.phones || []).forEach(ph => { const n = normalizeKrPhone(ph); if (digitsOnly(n) && !phones.includes(n)) phones.push(n); });
+      const phone = pickPhone(phones);
+      if (phone) score += 10;
+      if (!phone) return;
+      matches.push({ score, contactName: c.name || p.name, organization: c.organization || "", phones, phone });
+    });
+    matches.sort((a, b) => b.score - a.score);
+    const seen = new Set();
+    matches.forEach(m => {
+      const dk = digitsOnly(m.phone);
+      if (seen.has(dk)) return; seen.add(dk);
+      list.push({
+        key: p.key, name: p.name, sub: p.sub || "",
+        contactName: m.contactName, organization: m.organization,
+        phones: m.phones, phone: m.phone,
+        existingPhone: (cmap[p.key] || {}).phone || "",
+        checked: false, top: false, score: m.score
+      });
+    });
+  });
+  list.sort((a, b) => a.name.localeCompare(b.name, "ko") || b.score - a.score);
+  const topDone = new Set();
+  list.forEach(c => { if (!topDone.has(c.key)) { c.top = true; topDone.add(c.key); } });
+  applySyncDefaults(list);
+  return list;
+}
+function applySyncDefaults(list) {
+  const owEl = document.getElementById("csOverwrite");
+  const overwrite = !!(owEl && owEl.checked);
+  const done = new Set();
+  (list || []).forEach(c => {
+    if (!c.top || done.has(c.key)) { c.checked = false; return; }
+    c.checked = overwrite ? true : !c.existingPhone;
+    done.add(c.key);
+  });
+}
+function renderSyncPreview() {
+  const box = document.getElementById("csPreview");
+  if (!box) return;
+  const list = contactSyncState.candidates || [];
+  if (!list.length) {
+    box.innerHTML = '<div class="section-sub">일치하는 연락처가 없어요. ② 파일(.vcf/.csv) 가져오기나 직접 연락처 등록을 이용해 주세요.</div>';
+    return;
+  }
+  const overwrite = !!document.getElementById("csOverwrite").checked;
+  box.innerHTML = list.map((c, i) => {
+    const blocked = !!(c.existingPhone && !overwrite);
+    const phoneControl = c.phones.length > 1
+      ? `<select class="sync-phone-sel" data-idx="${i}" style="max-width:180px;font-size:12px;padding:5px 7px;">${c.phones.map(p => `<option value="${escHtml(p)}" ${p === c.phone ? "selected" : ""}>${escHtml(p)}</option>`).join("")}</select>`
+      : `<span class="phone-badge">📱 ${escHtml(fmtPhone(c.phone))}</span>`;
+    return `<div class="sync-cand-row${blocked ? " existing" : ""}">
+      <input type="checkbox" class="cb sync-cand-cb" data-idx="${i}" ${c.checked && !blocked ? "checked" : ""} ${blocked ? "disabled" : ""} aria-label="${escHtml(c.name)} 연락처 선택">
+      <div class="dr-main">
+        <div><strong>${escHtml(c.name)}</strong> ${c.sub ? `<span class="tag sub">${escHtml(c.sub)}</span>` : ""}
+          <span class="section-sub">← 연락처 ${escHtml(c.contactName)}${c.organization ? ` · ${escHtml(c.organization)}` : ""}</span></div>
+        <div style="margin-top:4px;">${phoneControl}</div>
+        ${c.existingPhone ? `<div class="section-sub" style="margin-top:3px;">현재 장부 번호: ${escHtml(fmtPhone(c.existingPhone))}${blocked ? " — 덮어쓰려면 위 '덮어쓰기' 체크" : " → 새 번호로 덮어씀"}</div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll(".sync-cand-cb").forEach(cb => {
+    cb.onchange = () => { const c = contactSyncState.candidates[Number(cb.dataset.idx)]; if (c) c.checked = cb.checked; };
+  });
+  box.querySelectorAll(".sync-phone-sel").forEach(sel => {
+    sel.onchange = () => { const c = contactSyncState.candidates[Number(sel.dataset.idx)]; if (c) c.phone = sel.value; };
+  });
+}
+function setContactSyncTab(tab) {
+  document.querySelectorAll("#contactSyncTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.csTab === tab));
+  const pp = document.getElementById("csPhonePanel");
+  const fp = document.getElementById("csFilePanel");
+  if (pp) pp.style.display = tab === "phone" ? "block" : "none";
+  if (fp) fp.style.display = tab === "file" ? "block" : "none";
+}
+function openContactSyncModal() {
+  contactSyncState = { candidates: [], source: "" };
+  const st = document.getElementById("csStatus"); if (st) st.textContent = "";
+  const fst = document.getElementById("csFileStatus"); if (fst) fst.textContent = "";
+  const box = document.getElementById("csPreview"); if (box) box.innerHTML = '<div class="section-sub">아직 조회한 결과가 없어요. 위에서 방식을 선택해 주세요.</div>';
+  const inc = document.getElementById("csIncludeExisting"); if (inc) inc.checked = false;
+  const ow = document.getElementById("csOverwrite"); if (ow) ow.checked = false;
+  const auto = document.getElementById("csAutoSyncCb"); if (auto) auto.checked = !!contactAutoSync;
+  const fi = document.getElementById("csFileInput"); if (fi) fi.value = "";
+  setContactSyncTab("phone");
+  openModal("contactSyncModal");
+}
+async function runPhoneContactSync(opts) {
+  opts = opts || {};
+  const statusEl = document.getElementById("csStatus");
+  if (window.google && google.script && google.script.run) {
+    const msg = "이 페이지(GitHub Pages)에서는 피클 폰 연락처 자동 조회를 쓸 수 없어요. ② 파일(.vcf/.csv)로 가져오기를 이용해 주세요.";
+    if (statusEl) statusEl.textContent = msg;
+    if (!opts.silent) showToast(msg);
+    return;
+  }
+  const groups = [...buildGroups(getAllEntries()).values()];
+  const cmap = getAllContactMap();
+  const incEl = document.getElementById("csIncludeExisting");
+  const includeExisting = opts.includeExisting !== undefined ? !!opts.includeExisting : !!(incEl && incEl.checked);
+  const targets = groups.filter(g => includeExisting || !(cmap[g.key] || {}).phone);
+  const names = [...new Set(targets.map(g => g.name).filter(Boolean))];
+  if (!names.length) {
+    if (statusEl) statusEl.textContent = "조회할 인물이 없어요. 모두 연락처가 있으면 '연락처가 이미 있는 사람도 다시 조회'를 켜 주세요.";
+    return;
+  }
+  const btn = document.getElementById("csFetchBtn");
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.textContent = `휴대폰 연락처를 조회하는 중... (${names.length}명)`;
+  const found = [];
+  let notice = "";
+  try {
+    for (let i = 0; i < names.length; i += 8) {
+      const batch = names.slice(i, i + 8);
+      if (statusEl) statusEl.textContent = `휴대폰 연락처 조회 중... ${Math.min(i + 8, names.length)}/${names.length}명`;
+      let data = null;
+      try {
+        const res = await fetch("api/contacts/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ names: batch }) });
+        data = await res.json();
+      } catch (err) { data = { ok: false, code: "network_error" }; }
+      if (!data || data.ok === false) {
+        const code = data && data.code ? data.code : "network_error";
+        if (code === "needs_permission") notice = "휴대폰 연락처 권한이 아직 연결되지 않았어요. 피클 앱의 연결(Connections) 화면에서 '연락처' 권한을 허용한 뒤 다시 시도해 주세요.";
+        else if (code === "device_unavailable" || code === "timeout") notice = "피클 앱이 휴대폰에서 열려 있을 때만 연락처를 조회할 수 있어요. 휴대폰에서 피클 앱을 열어 둔 채 다시 시도해 주세요.";
+        else notice = "휴대폰 연락처를 불러오지 못했어요. 잠시 뒤 다시 시도하거나 ② 파일(.vcf/.csv) 가져오기를 이용해 주세요.";
+        if (Array.isArray(data && data.results)) data.results.forEach(r => { (r.contacts || []).forEach(c => found.push(c)); });
+        if (!found.length) { if (statusEl) statusEl.textContent = notice; if (!opts.silent) showToast(notice); return; }
+        break;
+      }
+      (data.results || []).forEach(r => { (r.contacts || []).forEach(c => found.push(c)); });
+    }
+    const seen = new Set();
+    const contacts = [];
+    found.forEach(c => {
+      if (!c || !c.name) return;
+      const key = normPersonName(c.name) + "|" + (c.phones || []).map(digitsOnly).join(",");
+      if (seen.has(key)) return; seen.add(key);
+      contacts.push(c);
+    });
+    const cands = buildSyncCandidates(targets, contacts);
+    contactSyncState = { candidates: cands, source: "phone" };
+    if (statusEl) {
+      const base = contacts.length ? `휴대폰 연락처 ${contacts.length}건을 찾았고, 장부 인물 ${new Set(cands.map(c => c.key)).size}명과 일치했어요. 가져올 항목을 확인해 주세요.` : "일치하는 휴대폰 연락처를 찾지 못했어요.";
+      statusEl.textContent = notice ? notice + " (이전에 저장된 조회 결과 기준)" : base;
+    }
+    if (notice && !opts.silent) showToast(notice);
+    renderSyncPreview();
+    if (cands.length && opts.silent) openModal("contactSyncModal");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+async function handleContactFile(file) {
+  const statusEl = document.getElementById("csFileStatus");
+  if (!file) return;
+  try {
+    const buf = await file.arrayBuffer();
+    let text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+    catch (e) { try { text = new TextDecoder("euc-kr").decode(buf); } catch (e2) { text = new TextDecoder("utf-8").decode(buf); } }
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const isVcf = /\.(vcf|vcs)$/i.test(file.name) || /BEGIN:VCARD/i.test(text);
+    const contacts = isVcf ? parseVCardContacts(text) : parseContactCsv(text);
+    if (!contacts.length) { if (statusEl) statusEl.textContent = "파일에서 연락처를 읽지 못했어요. (.vcf 또는 .csv 형식인지 확인해 주세요)"; return; }
+    const people = [...buildGroups(getAllEntries()).values()];
+    const cands = buildSyncCandidates(people, contacts);
+    contactSyncState = { candidates: cands, source: "file", parsedCount: contacts.length };
+    if (statusEl) statusEl.textContent = `파일에서 연락처 ${contacts.length}건을 읽었고, 장부 인물 ${new Set(cands.map(c => c.key)).size}명과 일치했어요.`;
+    renderSyncPreview();
+  } catch (err) { if (statusEl) statusEl.textContent = "파일을 읽지 못했어요."; }
+}
+function applyContactSyncSelection() {
+  const list = contactSyncState.candidates || [];
+  const overwrite = !!document.getElementById("csOverwrite").checked;
+  let saved = 0, skipped = 0;
+  list.forEach((c, i) => {
+    const cb = document.querySelector(`.sync-cand-cb[data-idx="${i}"]`);
+    if (!cb || !cb.checked) return;
+    const sel = document.querySelector(`.sync-phone-sel[data-idx="${i}"]`);
+    const phone = sel ? sel.value : c.phone;
+    if (!digitsOnly(phone)) return;
+    const old = getContact(c.key) || {};
+    if (old.phone && !overwrite) { skipped++; return; }
+    saveContactRecord(c.key, phone, old.memo || "", old.group || "");
+    saved++;
+  });
+  if (!saved) { showToast(skipped ? "기존 번호가 있는 분은 '덮어쓰기'를 체크해야 저장돼요." : "저장할 항목을 선택해 주세요."); return; }
+  showToast(`연락처 ${saved}명을 장부에 저장했어요.${skipped ? ` (기존 번호 ${skipped}명 건너뜀)` : ""}`);
+  closeModal("contactSyncModal");
+  contactAutoSyncTried = true;
+  render();
+}
+function initContactSyncUI() {
+  const tabs = document.getElementById("contactSyncTabs");
+  if (tabs) tabs.querySelectorAll(".tab").forEach(b => { b.onclick = () => setContactSyncTab(b.dataset.csTab); });
+  const fetchBtn = document.getElementById("csFetchBtn");
+  if (fetchBtn) fetchBtn.onclick = () => runPhoneContactSync({});
+  const fileInput = document.getElementById("csFileInput");
+  if (fileInput) fileInput.onchange = (e) => { const f = e.target.files && e.target.files[0]; if (f) handleContactFile(f); };
+  const ow = document.getElementById("csOverwrite");
+  if (ow) ow.onchange = () => { applySyncDefaults(contactSyncState.candidates || []); renderSyncPreview(); };
+  const selAll = document.getElementById("csSelectAllBtn");
+  if (selAll) selAll.onclick = () => {
+    const owChecked = !!document.getElementById("csOverwrite").checked;
+    (contactSyncState.candidates || []).forEach(c => { c.checked = !(c.existingPhone && !owChecked); });
+    renderSyncPreview();
+  };
+  const clr = document.getElementById("csClearSelBtn");
+  if (clr) clr.onclick = () => { (contactSyncState.candidates || []).forEach(c => { c.checked = false; }); renderSyncPreview(); };
+  const applyBtn = document.getElementById("csApplyBtn");
+  if (applyBtn) applyBtn.onclick = applyContactSyncSelection;
+  const autoCb = document.getElementById("csAutoSyncCb");
+  if (autoCb) autoCb.onchange = () => {
+    contactAutoSync = autoCb.checked;
+    try { safeStorage.setItem("contact_autosync_v1", contactAutoSync ? "1" : "0"); } catch (e) {}
+    contactAutoSyncTried = false;
+    showToast(contactAutoSync ? "자동 동기화를 켰어요. 인물·연락처 탭을 열 때 연락처 없는 분을 조회합니다." : "자동 동기화를 껐어요.");
+  };
+}
 function fallbackCopy(text, done) {
   try {
     const ta = document.createElement("textarea");
@@ -2224,9 +2664,13 @@ function describeFilters() {
 }
 
 /* ===== v9: 목록 렌더러 ===== */
-function entryItemHtml(x) {
+function entryItemHtml(x, opts) {
+  opts = opts || {};
+  const withCb = opts.checkbox !== false;
+  const isSel = entrySelected.has(x.id);
   return `
-    <div class="item">
+    <div class="item${isSel ? " selected-card" : ""}" data-entry-id="${escHtml(x.id)}">
+      ${withCb ? `<label class="checkbox-wrap entry-cb-wrap" title="선택"><input type="checkbox" class="cb entry-cb" data-eid="${escHtml(x.id)}" ${isSel ? "checked" : ""} aria-label="${escHtml(x.name)} 내역 선택"></label>` : ""}
       <div class="item-main">
         <div class="item-top">
           <span class="tag ${x.dir}">${x.dir === "sent" ? "보냄" : "받음"}</span>
@@ -2249,17 +2693,66 @@ function entryItemHtml(x) {
 }
 function bindEntryActions(container) {
   container.querySelectorAll(".edit-btn[data-edit-id]").forEach(btn => {
-    btn.onclick = () => openEditModal(btn.dataset.editId);
+    btn.onclick = (e) => { e.stopPropagation(); openEditModal(btn.dataset.editId); };
   });
   container.querySelectorAll(".del-btn[data-del-id]").forEach(btn => {
-    btn.onclick = () => confirmDeleteEntry(btn.dataset.delId);
+    btn.onclick = (e) => { e.stopPropagation(); confirmDeleteEntry(btn.dataset.delId); };
   });
+  container.querySelectorAll(".entry-cb").forEach(cb => {
+    cb.onclick = (e) => e.stopPropagation();
+    cb.onchange = () => {
+      if (cb.checked) entrySelected.add(cb.dataset.eid); else entrySelected.delete(cb.dataset.eid);
+      const openPerson = document.getElementById("personModal").classList.contains("open");
+      if (!openPerson) render();
+    };
+  });
+  container.querySelectorAll(".item[data-entry-id]").forEach(item => {
+    item.onclick = (e) => {
+      if (e.target.closest(".checkbox-wrap, .entry-cb, button, a, input, select, label")) return;
+      openEntryDetail(item.dataset.entryId);
+    };
+  });
+}
+function getSelectedEntries() {
+  return getAllEntries().filter(x => entrySelected.has(x.id));
+}
+function timelineSelectBarHtml(base) {
+  const selCount = base.filter(x => entrySelected.has(x.id)).length;
+  const allSel = base.length > 0 && selCount === base.length;
+  return `<div class="list-select-bar">
+    <label class="checkbox-wrap"><input type="checkbox" class="cb" id="timelineSelectAllCb" ${allSel ? "checked" : ""}> 전체 선택</label>
+    <span class="section-sub">${selCount ? `선택 ${selCount}건 · 행 본문을 누르면 상세 팝업이 열려요` : "행 앞 체크박스로 선택 · 행 본문을 누르면 상세 팝업이 열려요"}</span>
+    <button type="button" class="btn-primary btn-sm" id="timelineSelSmsBtn" ${selCount ? "" : "disabled"}>📱 선택 인원에게 문자</button>
+    <button type="button" class="btn-ghost btn-sm" id="timelineSelPrintBtn" ${selCount ? "" : "disabled"}>🖨️ 선택 내역 인쇄·저장</button>
+  </div>`;
+}
+function bindTimelineSelection(listEl, base) {
+  const allCb = document.getElementById("timelineSelectAllCb");
+  if (allCb) allCb.onchange = () => {
+    if (allCb.checked) base.forEach(x => entrySelected.add(x.id));
+    else base.forEach(x => entrySelected.delete(x.id));
+    render();
+  };
+  const smsBtn = document.getElementById("timelineSelSmsBtn");
+  if (smsBtn) smsBtn.onclick = () => {
+    const entries = getSelectedEntries();
+    if (!entries.length) { showToast("먼저 내역을 선택해 주세요."); return; }
+    const keys = [...new Set(entries.map(x => personKeyOf(x)))];
+    openSmsComposer({ recipientKeys: keys });
+  };
+  const prBtn = document.getElementById("timelineSelPrintBtn");
+  if (prBtn) prBtn.onclick = () => {
+    const entries = getSelectedEntries();
+    if (!entries.length) { showToast("먼저 내역을 선택해 주세요."); return; }
+    openPrintPreview(cfgForEntries(entries, "선택한 경조사비 내역", `선택 ${entries.length}건`, { fileBase: "선택_경조사비_내역" }));
+  };
 }
 function renderTimeline(base) {
   const listEl = document.getElementById("list");
   if (base.length === 0) { listEl.innerHTML = '<div class="empty">해당 조건의 경조사비 내역이 없어요.</div>'; return; }
-  listEl.innerHTML = base.map(entryItemHtml).join("");
+  listEl.innerHTML = timelineSelectBarHtml(base) + base.map(x => entryItemHtml(x)).join("");
   bindEntryActions(listEl);
+  bindTimelineSelection(listEl, base);
 }
 function renderPersonList(base) {
   const listEl = document.getElementById("list");
@@ -2326,6 +2819,7 @@ function renderContactsList(all, q) {
         <button type="button" class="btn-ghost btn-sm" id="contactsSelectAllBtn">☑️ 보이는 사람 전체 선택</button>
         <button type="button" class="btn-ghost btn-sm" id="contactsClearSelBtn">선택 해제</button>
         <button type="button" class="btn-primary btn-sm" id="contactsSmsBtn">📱 선택 인원에게 문자 보내기</button>
+        <button type="button" class="btn-primary btn-sm" id="contactsSyncBtn">📱 휴대폰 연락처 연동/가져오기</button>
         <button type="button" class="btn-ghost btn-sm" id="contactsPrintBtn">🖨️ 인쇄·저장</button>
         <label class="checkbox-wrap"><input type="checkbox" class="cb" id="contactsOnlyPhoneCb" ${contactsOnlyPhone ? "checked" : ""}> 연락처 있는 사람만</label>
       </div>
@@ -2388,8 +2882,14 @@ function renderContactsList(all, q) {
   };
   const prBtn = document.getElementById("contactsPrintBtn");
   if (prBtn) prBtn.onclick = () => openPrintPreview(cfgForContacts());
+  const syncBtn = document.getElementById("contactsSyncBtn");
+  if (syncBtn) syncBtn.onclick = () => openContactSyncModal();
   const op = document.getElementById("contactsOnlyPhoneCb");
   if (op) op.onchange = () => { contactsOnlyPhone = op.checked; render(); };
+  if (contactAutoSync && !contactAutoSyncTried && groups.some(g => !(cmap[g.key] || {}).phone)) {
+    contactAutoSyncTried = true;
+    setTimeout(() => runPhoneContactSync({ silent: true }), 80);
+  }
 }
 function renderCompanyView(base) {
   const listEl = document.getElementById("list");
@@ -2410,9 +2910,10 @@ function renderCompanyView(base) {
       <div class="section-sub">인쇄·저장을 누르면 확인 창에서 먼저 묻습니다. (현재 필터가 적용된 회사(접대비) 목록 기준)</div>
     </div>`;
   if (base.length === 0) html += '<div class="empty">조건에 맞는 회사(접대비) 내역이 없어요.</div>';
-  else html += base.map(entryItemHtml).join("");
+  else html += timelineSelectBarHtml(base) + base.map(x => entryItemHtml(x)).join("");
   listEl.innerHTML = html;
   bindEntryActions(listEl);
+  if (base.length) bindTimelineSelection(listEl, base);
   document.getElementById("corpPreviewBtn").onclick = () => openPrintPreview(cfgForEntries(base, "회사(접대비) 내역", describeFilters(), { fileBase: "회사_접대비_내역" }));
   document.getElementById("corpXlsxBtn").onclick = () => confirmSaveFile("회사(접대비) 내역", "엑셀(.xlsx)", () => exportEntriesXlsx(base, "회사_접대비_내역"));
   document.getElementById("corpWordBtn").onclick = () => confirmSaveFile("회사(접대비) 내역", "워드(.doc)", () => exportCfgWord(cfgForEntries(base, "회사(접대비) 내역", describeFilters(), { fileBase: "회사_접대비_내역" }), "회사_접대비_내역"));
@@ -2865,6 +3366,46 @@ function openPersonDetail(key) {
   document.querySelectorAll("#pmBody .pm-del").forEach(b => { b.onclick = () => confirmDeleteEntry(b.dataset.id, { fromPerson: key }); });
   openModal("personModal");
 }
+function openEntryDetail(id) {
+  const all = getAllEntries();
+  const x = all.find(e => e.id === id);
+  if (!x) { showToast("해당 내역을 찾지 못했어요."); return; }
+  const key = personKeyOf(x);
+  const g = buildGroups(all).get(key);
+  const c = getContact(key) || {};
+  const phone = c.phone || "";
+  document.getElementById("emTitle").textContent = `🧾 ${x.name}${x.sub ? ` (${x.sub})` : ""} · ${x.kind || "경조사"} 상세`;
+  const drow = (l, v) => v ? `<div class="detail-row"><div class="dr-main"><span class="section-sub">${l}</span><div style="font-size:13px;font-weight:600;">${v}</div></div></div>` : "";
+  let html = `
+    <div class="sp-grid">
+      <div class="sp-cell"><div class="l">${x.dir === "sent" ? "보냄" : "받음"}</div><div class="v" style="color:var(--${x.dir === "sent" ? "sent" : "recv"})">${x.dir === "sent" ? "-" : "+"}${fmt(x.amt)}</div></div>
+      <div class="sp-cell"><div class="l">날짜</div><div class="v" style="font-size:15px;">${escHtml(x.date || "-")}</div></div>
+      <div class="sp-cell"><div class="l">구분</div><div class="v" style="font-size:15px;">${escHtml(x.kind || "-")}</div></div>
+    </div>
+    <div class="item-top">
+      <span class="tag ${x.dir}">${x.dir === "sent" ? "보냄" : "받음"}</span>
+      <span class="name">${escHtml(x.name)}</span>
+      <span class="tag rel">${escHtml(x.rel || "기타")}</span>
+      ${x.sub ? `<span class="tag sub">${escHtml(x.sub)}</span>` : ""}
+      ${x.expense === "회사(접대비)" ? '<span class="tag corp">회사(접대비)</span>' : '<span class="tag sub">개인</span>'}
+    </div>
+    ${drow("관계", escHtml(x.rel || ""))}
+    ${drow("결제수단", escHtml(x.pay || "(미입력)"))}
+    ${drow("비고", escHtml(x.memo || ""))}
+    ${drow("연락처", phone ? `📱 ${escHtml(fmtPhone(phone))}${c.memo ? ` <span class="section-sub">· ${escHtml(c.memo)}</span>` : ""}` : '<span class="section-sub">등록된 연락처 없음</span>')}
+    ${g ? `<div class="section-sub">이 인물 전체: ${g.items.length}건 · 보냄 ${fmt(g.sent)} / 받음 ${fmt(g.recv)} · 차액 ${(g.recv - g.sent >= 0 ? "+" : "-") + fmt(Math.abs(g.recv - g.sent))}</div>` : ""}
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost btn-sm" data-close="entryModal">닫기</button>
+      <button type="button" class="btn-ghost btn-sm" id="emPersonBtn">👤 인물 상세</button>
+      <button type="button" class="btn-ghost btn-sm" id="emEditBtn">✏️ 이 내역 수정</button>
+      <button type="button" class="btn-danger btn-sm" id="emDelBtn">삭제</button>
+    </div>`;
+  document.getElementById("emBody").innerHTML = html;
+  document.getElementById("emPersonBtn").onclick = () => { closeModal("entryModal"); openPersonDetail(key); };
+  document.getElementById("emEditBtn").onclick = () => { closeModal("entryModal"); openEditModal(id, { fromEntry: id }); };
+  document.getElementById("emDelBtn").onclick = () => { closeModal("entryModal"); confirmDeleteEntry(id); };
+  openModal("entryModal");
+}
 function refreshAfterDataChange() {
   if (document.getElementById("personModal").classList.contains("open") && currentPersonKey && buildGroups(getAllEntries()).get(currentPersonKey)) {
     openPersonDetail(currentPersonKey);
@@ -2918,6 +3459,7 @@ function openEditModal(id, opts) {
   if (!x) { showToast("내역을 찾지 못했어요."); return; }
   editingId = id;
   editReturnPerson = opts.fromPerson || "";
+  editReturnEntry = opts.fromEntry || "";
   document.getElementById("editEntryId").value = id;
   setSelectValue(document.getElementById("eDir"), x.dir || "sent");
   document.getElementById("eDate").value = x.date || isoDate(new Date());
@@ -2973,6 +3515,7 @@ function confirmDeleteEntry(id, opts) {
           else showToast("시트 삭제에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
         }).catch(() => showToast("시트 삭제 요청에 실패했어요."));
       }
+      entrySelected.delete(id);
       const k = opts.fromPerson || currentPersonKey;
       if (document.getElementById("personModal").classList.contains("open")) {
         if (k && buildGroups(getAllEntries()).get(k)) { openPersonDetail(k); }
@@ -3315,12 +3858,11 @@ function exportSmsCsv() {
     lines.push([rec.name, rec.sub || "", phone, fillTemplate(smsState.message, rec, ev, tplCsv ? tplCsv.kind : "")].map(csvCell).join(","));
   });
   const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-  downloadBlob(`경조사_대량문자_${isoDate(new Date())}.csv`, blob);
   const meta = smsMeta();
   recordSendLog(smsState.batchId, "csv", null, smsState.message, meta);
   smsState.recipients.forEach(key => recordSendLog(smsState.batchId, "csv", recipientInfo(key), smsState.message, meta));
-  showToast("대량발송용 CSV 파일로 저장했어요.");
   if (viewMode === "history") render();
+  return saveBlobFile(`경조사_대량문자_${isoDate(new Date())}.csv`, blob).then(r => toastSaved(r, "대량발송용 CSV 파일"));
 }
 function openLogDetail(id) {
   const log = readJSON(LOG_PREFIX + id, null);
@@ -3503,6 +4045,41 @@ function downloadBlob(filename, blob) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
+function saveTypeInfo(filename) {
+  const ext = String(filename || "").split(".").pop().toLowerCase();
+  if (ext === "xlsx") return { ext, mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", desc: "엑셀 통합 문서(.xlsx)" };
+  if (ext === "doc") return { ext, mime: "application/msword", desc: "워드 문서(.doc)" };
+  if (ext === "csv") return { ext, mime: "text/csv", desc: "CSV 파일(.csv)" };
+  if (ext === "html" || ext === "htm") return { ext: "html", mime: "text/html", desc: "HTML 파일(.html)" };
+  return { ext, mime: "application/octet-stream", desc: "파일" };
+}
+/* PC 크롬·엣지 등 showSaveFilePicker 지원 환경에서는 저장 폴더·파일명을 고르게 하고,
+   모바일/WebView 등 미지원 환경에서는 <a download>(공유 시트·다운로드)로 대체한다. */
+async function saveBlobFile(filename, blob) {
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const info = saveTypeInfo(filename);
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: info.desc, accept: { [info.mime]: ["." + info.ext] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return { saved: true, method: "picker" };
+    } catch (err) {
+      if (err && (err.name === "AbortError" || err.code === 20)) return { saved: false, cancelled: true, method: "picker" };
+      // 타입 미지원·권한 오류 등은 기존 다운로드 방식으로 대체
+    }
+  }
+  downloadBlob(filename, blob);
+  return { saved: true, method: "download" };
+}
+function toastSaved(r, label) {
+  if (r && r.saved) showToast((label || "파일") + "로 저장했어요.");
+  else if (r && r.cancelled) showToast("저장을 취소했어요.");
+  return r;
+}
 function confirmSaveFile(title, formatLabel, action) {
   openConfirm({
     title: "파일 저장",
@@ -3511,17 +4088,28 @@ function confirmSaveFile(title, formatLabel, action) {
   });
 }
 function exportCfgXlsx(cfg, fileBase) {
-  const sheets = cfgXlsxSheets(cfg);
-  downloadBlob(`${fileBase || cfg.fileBase || "경조사비"}_${isoDate(new Date())}.xlsx`, buildXlsxBlobFromSheets(sheets));
-  showToast("엑셀(.xlsx) 파일로 저장했어요.");
+  const filename = `${fileBase || cfg.fileBase || "경조사비"}_${isoDate(new Date())}.xlsx`;
+  const blob = buildXlsxBlobFromSheets(cfgXlsxSheets(cfg));
+  return saveBlobFile(filename, blob).then(r => toastSaved(r, "엑셀(.xlsx) 파일"));
 }
 function exportCfgWord(cfg, fileBase) {
-  downloadBlob(`${fileBase || cfg.fileBase || "경조사비"}_${isoDate(new Date())}.doc`, new Blob(["\ufeff" + buildWordDoc(cfg)], { type: "application/msword;charset=utf-8" }));
-  showToast("워드(.doc) 파일로 저장했어요.");
+  const filename = `${fileBase || cfg.fileBase || "경조사비"}_${isoDate(new Date())}.doc`;
+  const blob = new Blob(["\ufeff" + buildWordDoc(cfg)], { type: "application/msword;charset=utf-8" });
+  return saveBlobFile(filename, blob).then(r => toastSaved(r, "워드(.doc) 파일"));
 }
 function exportEntriesXlsx(entries, fileBase) {
-  downloadBlob(`${fileBase || "경조사비_내역"}_${isoDate(new Date())}.xlsx`, buildXlsxBlobFromSheets([{ name: "경조사 내역", rows: xlsxEntryRows(entries) }]));
-  showToast("엑셀(.xlsx) 파일로 저장했어요.");
+  const filename = `${fileBase || "경조사비_내역"}_${isoDate(new Date())}.xlsx`;
+  const blob = buildXlsxBlobFromSheets([{ name: "경조사 내역", rows: xlsxEntryRows(entries) }]);
+  return saveBlobFile(filename, blob).then(r => toastSaved(r, "엑셀(.xlsx) 파일"));
+}
+function buildPrintHtmlFile(cfg) {
+  const title = escHtml(cfg.title || "경조사비 장부");
+  return `<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<style>\n  * { box-sizing: border-box; }\n  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', Pretendard, sans-serif; color: #111; background: #fff; margin: 0; padding: 18px; font-size: 13px; }\n  .print-wrap { max-width: 1040px; margin: 0 auto; }\n  h1 { font-size: 20px; margin: 0 0 4px; }\n  h2 { font-size: 14px; margin: 14px 0 6px; }\n  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }\n  th, td { border: 1px solid #888; padding: 4px 6px; font-size: 11px; text-align: left; vertical-align: top; }\n  th { background: #efefef; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  .pr-num { text-align: right; white-space: nowrap; }\n  .pr-meta { color: #555; font-size: 11px; margin-bottom: 6px; }\n  .pr-summary { font-weight: 700; margin: 6px 0 8px; font-size: 12px; }\n  .pr-footer { margin-top: 12px; font-size: 10px; color: #666; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }\n  .print-toolbar { position: sticky; top: 0; background: #fff; padding: 8px 0 12px; border-bottom: 1px solid #ddd; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; z-index: 2; }\n  .print-toolbar button { padding: 10px 16px; font-size: 14px; font-weight: 700; color: #fff; background: #1B4332; border: 0; border-radius: 10px; cursor: pointer; }\n  .print-toolbar span { font-size: 12px; color: #555; }\n  @page { size: A4; margin: 12mm; }\n  @media print {\n    body { padding: 0; }\n    .print-toolbar { display: none !important; }\n    .print-wrap { max-width: none; }\n  }\n</style>\n</head>\n<body>\n<div class="print-wrap">\n  <div class="print-toolbar">\n    <button type="button" onclick="window.print()">🖨️ 인쇄하기 (프린터 선택)</button>\n    <span>위 버튼을 누르거나 브라우저 메뉴의 인쇄에서 프린터를 골라 출력하세요. PDF 저장도 가능해요.</span>\n  </div>\n  <div class="print-body">${buildPrintHtml(cfg)}</div>\n</div>\n</body>\n</html>`;
+}
+function exportPrintHtml(cfg) {
+  const filename = `${cfg.fileBase || cfg.title || "경조사비"}_인쇄용_${isoDate(new Date())}.html`;
+  const blob = new Blob(["\ufeff" + buildPrintHtmlFile(cfg)], { type: "text/html;charset=utf-8" });
+  return saveBlobFile(filename, blob).then(r => toastSaved(r, "인쇄용 HTML 파일"));
 }
 function buildAllSheets() {
   const all = getAllEntries();
@@ -3538,8 +4126,9 @@ function buildAllSheets() {
   ];
 }
 function exportAllXlsx() {
-  downloadBlob(`경조사비_장부_${isoDate(new Date())}.xlsx`, buildXlsxBlobFromSheets(buildAllSheets()));
-  showToast("전체 장부를 엑셀(.xlsx)로 저장했어요.");
+  const filename = `경조사비_장부_${isoDate(new Date())}.xlsx`;
+  const blob = buildXlsxBlobFromSheets(buildAllSheets());
+  return saveBlobFile(filename, blob).then(r => toastSaved(r, "전체 장부 엑셀(.xlsx) 파일"));
 }
 function exportAllWord() {
   const all = getAllEntries();
@@ -3581,6 +4170,7 @@ function goHome() {
   document.getElementById("rangeStart").value = ""; document.getElementById("rangeEnd").value = "";
   anchorDate = new Date();
   bulkSelected.clear();
+  entrySelected.clear();
   contactsOnlyPhone = false;
   document.getElementById("formCard").classList.remove("open");
   document.getElementById("saveBtn").textContent = "저장";
@@ -3930,6 +4520,7 @@ document.querySelectorAll("#periodTabs .tab").forEach(btn => {
     document.querySelectorAll("#periodTabs .tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     selectedCalDate = "";
+    entrySelected.clear();
     render();
   };
 });
@@ -4023,6 +4614,7 @@ document.querySelectorAll("#dirTabs .tab").forEach(btn => {
     document.querySelectorAll("#dirTabs .tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     dirFilter = btn.dataset.dir;
+    entrySelected.clear();
     render();
   };
 });
@@ -4031,6 +4623,7 @@ document.querySelectorAll("#expTabs .tab").forEach(btn => {
     document.querySelectorAll("#expTabs .tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     expFilter = btn.dataset.exp;
+    entrySelected.clear();
     render();
   };
 });
@@ -4119,6 +4712,7 @@ document.getElementById("xlsxFileInput").onchange = async (e) => {
       if (viewMode !== "person") showPersonCal = false;
       if (viewMode !== "timeline") showTimelineCal = false;
       selectedCalDate = "";
+      entrySelected.clear();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -4223,11 +4817,17 @@ document.getElementById("xlsxFileInput").onchange = async (e) => {
     showToast("수정 내용을 저장했어요.");
     const k = editReturnPerson || currentPersonKey;
     if (document.getElementById("personModal").classList.contains("open") && k && buildGroups(getAllEntries()).get(k)) openPersonDetail(k);
+    if (editReturnEntry) {
+      const eid = editReturnEntry;
+      editReturnEntry = "";
+      if (getAllEntries().some(x => x.id === eid)) openEntryDetail(eid);
+    }
     render();
   };
   document.getElementById("editDeleteBtn").onclick = () => {
     const id = document.getElementById("editEntryId").value;
     const k = editReturnPerson || currentPersonKey;
+    editReturnEntry = "";
     closeModal("editModal");
     confirmDeleteEntry(id, { fromPerson: k });
   };
@@ -4401,39 +5001,16 @@ document.getElementById("xlsxFileInput").onchange = async (e) => {
     if (!printCfg) return;
     confirmSaveFile(printCfg.title || "내역", "워드(.doc)", () => exportCfgWord(printCfg, printCfg.fileBase));
   };
+  document.getElementById("printHtmlBtn").onclick = () => {
+    if (!printCfg) return;
+    confirmSaveFile(printCfg.title || "내역", "인쇄용 HTML(브라우저/프린터 앱에서 인쇄)", () => exportPrintHtml(printCfg));
+  };
+
+  // ===== v9.1: 휴대폰 연락처 연동·가져오기 팝업 =====
+  initContactSyncUI();
 })();
 
 /* Pickle Backend & Google Apps Script Auto Sync */
-if (window.initialData && Array.isArray(window.initialData.sheet_entries)) {
-  mergeSheetEntries(window.initialData.sheet_entries);
-}
-if (window.initialData) {
-  const syncBtn = document.getElementById("syncSheetBtn");
-  syncBtn.style.display = "inline-block";
-  syncBtn.onclick = async () => {
-    try {
-      const res = await fetch("api/sync");
-      const data = await res.json();
-      if (data.ok && Array.isArray(data.sheet_entries)) {
-        mergeSheetEntries(data.sheet_entries);
-        render();
-        showToast("구글 시트 최신 내역을 불러왔어요!");
-      } else {
-        showToast("시트 동기화 대기 중이에요.");
-      }
-    } catch { showToast("새로고침에 실패했어요."); }
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      fetch("api/sync").then(r => r.json()).then(d => {
-        if (d.ok && Array.isArray(d.sheet_entries) && mergeSheetEntries(d.sheet_entries)) render();
-      }).catch(() => {});
-    }
-  });
-  fetch("api/sync").then(r => r.json()).then(d => {
-    if (d.ok && Array.isArray(d.sheet_entries) && mergeSheetEntries(d.sheet_entries)) render();
-  }).catch(() => {});
-}
 function startLedgerSync() {
   const syncBtn = document.getElementById('syncSheetBtn');
   if (syncBtn) {
