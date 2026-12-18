@@ -2108,17 +2108,17 @@ const BUILTIN_TEMPLATES = [
   { id: "b_notice_wedding_2", type: "notice", kind: "결혼", title: "결혼 알림 — 가벼운 인사",
     body: "{이름}{호칭}, 안녕하세요! {보낸이}입니다.\n저희 집에 경사가 있어 소식을 전합니다. {행사}이 있어요.\n\n일시: {일시}\n장소: {장소}\n청첩장: {링크}\n\n바쁘시더라도 함께해 주시면 정말 기쁘겠습니다. :)" },
   { id: "b_notice_funeral_1", type: "notice", kind: "조의", title: "부고 알림 — 기본",
-    body: "삼가 알려드립니다.\n\n{보낸이}의 {행사}이 있어 알려드립니다.\n· 발인: {일시}\n· 빈소: {장소}\n\n조문해 주시는 마음만으로도 깊이 감사드립니다.\n{보낸이} 드림" },
+    body: "삼가 알려드립니다.\n\n{보낸이}의 {행사} 소식을 알려드립니다.\n· 발인: {일시}\n· 빈소: {장소}\n\n조문해 주시는 마음만으로도 깊이 감사드립니다.\n{보낸이} 드림" },
   { id: "b_notice_funeral_2", type: "notice", kind: "조의", title: "부고 알림 — 간결",
-    body: "부고를 알려드립니다.\n{보낸이}의 {행사}입니다.\n발인: {일시}\n빈소: {장소}\n{보낸이} 드림" },
+    body: "부고를 알려드립니다.\n{보낸이}의 {행사} 소식입니다.\n발인: {일시}\n빈소: {장소}\n{보낸이} 드림" },
   { id: "b_notice_dol", type: "notice", kind: "돌잔치", title: "돌잔치 알림",
     body: "안녕하세요, {이름}{호칭}. {보낸이}입니다.\n저희 아이의 {행사}에 초대합니다.\n\n· 일시: {일시}\n· 장소: {장소}\n· 링크: {링크}\n\n귀한 걸음으로 축복해 주시면 감사하겠습니다." },
   { id: "b_notice_birth", type: "notice", kind: "출산", title: "출산·백일 알림",
     body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n저희 가정에 새 생명이 찾아와 기쁜 소식을 알려드립니다.\n\n· {행사}\n· 일시: {일시}\n· 장소: {장소}\n\n축복해 주시는 마음 감사히 받겠습니다." },
   { id: "b_notice_hwangap", type: "notice", kind: "회갑·고희", title: "회갑·칠순 잔치 알림",
-    body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n{행사}을 맞아 자리를 마련했습니다.\n\n· 일시: {일시}\n· 장소: {장소}\n\n바쁘시겠지만 오셔서 자리를 빛내 주시면 감사하겠습니다." },
+    body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n{행사} 자리를 마련했습니다.\n\n· 일시: {일시}\n· 장소: {장소}\n\n바쁘시겠지만 오셔서 자리를 빛내 주시면 감사하겠습니다." },
   { id: "b_notice_open", type: "notice", kind: "개업", title: "개업·집들이 안내",
-    body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n{행사}을 알려드립니다.\n\n· 일시: {일시}\n· 장소: {장소}\n· 링크: {링크}\n\n시간 되실 때 들러 주시면 큰 힘이 되겠습니다." },
+    body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n{행사} 소식을 알려드립니다.\n\n· 일시: {일시}\n· 장소: {장소}\n· 링크: {링크}\n\n시간 되실 때 들러 주시면 큰 힘이 되겠습니다." },
   { id: "b_notice_general", type: "notice", kind: "기타", title: "경조사 안내 — 범용",
     body: "안녕하세요, {이름}{호칭}.\n{보낸이}입니다.\n\n{행사} 소식을 전해 드립니다.\n· 일시: {일시}\n· 장소: {장소}\n· 계좌: {계좌}\n\n마음만으로도 감사드립니다." },
   { id: "b_thanks_wedding_1", type: "thanks", kind: "결혼", title: "결혼 답례 — 참석 감사",
@@ -2126,13 +2126,13 @@ const BUILTIN_TEMPLATES = [
   { id: "b_thanks_wedding_2", type: "thanks", kind: "결혼", title: "결혼 답례 — 기프티콘 동봉",
     body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n축복해 주셔서 감사합니다. 작은 마음을 기프티콘에 담아 보내드려요.\n맛있게 드시고, 늘 건강하세요!\n\n{보낸이} 드림" },
   { id: "b_thanks_funeral_1", type: "thanks", kind: "조의", title: "부고 답례 — 조문·조의 감사",
-    body: "{이름}{호칭}께,\n{보낸이}입니다.\n바쁘신 가운데 {행사}에 마음 써 주셔서 깊이 감사드립니다.\n보내 주신 조의와 위로 잊지 않겠습니다.\n\n{보낸이} 올림" },
+    body: "{이름}{호칭}께,\n{보낸이}입니다.\n바쁘신 가운데 마음 써 주셔서 깊이 감사드립니다.\n보내 주신 조의와 위로 잊지 않겠습니다.\n\n{보낸이} 올림" },
   { id: "b_thanks_funeral_2", type: "thanks", kind: "조의", title: "부고 답례 — 기프티콘 동봉",
     body: "{이름}{호칭}께, {보낸이}입니다.\n따뜻한 위로에 감사드립니다. 작은 마음을 기프티콘으로 보내드립니다.\n고맙습니다.\n\n{보낸이} 올림" },
   { id: "b_thanks_dol", type: "thanks", kind: "돌잔치", title: "돌잔치 답례",
     body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n저희 아이 {행사}에 와 주셔서 감사합니다.\n덕분에 따뜻하고 즐거운 자리였습니다. 감사합니다!" },
   { id: "b_thanks_general", type: "thanks", kind: "기타", title: "일반 답례·감사",
-    body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n{행사}에 보내 주신 따뜻한 마음 잊지 않겠습니다.\n늘 건강하고 좋은 일만 가득하시길 바랍니다. 감사합니다." }
+    body: "{이름}{호칭}, 안녕하세요. {보낸이}입니다.\n보내 주신 따뜻한 마음 잊지 않겠습니다.\n늘 건강하고 좋은 일만 가득하시길 바랍니다. 감사합니다." }
 ];
 function getCustomTemplates() {
   return allByPrefix(TPL_PREFIX).filter(t => t && t.id && t.custom).sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
@@ -2149,14 +2149,15 @@ function getMyEvent() {
   return Object.assign({ kind: "결혼", event: "", date: "", place: "", account: "", link: "", sender: "강명덕", greeting: "님" }, ev);
 }
 function saveMyEvent(ev) { writeJSON(MYEVENT_KEY, ev); }
-function fillTemplate(body, rec, ev) {
+function fillTemplate(body, rec, ev, fallbackKind) {
   ev = ev || getMyEvent();
   const name = rec ? (rec.name || "") : "성함";
   const sub = rec && rec.sub ? rec.sub : "";
   const greeting = ev.greeting || "님";
+  const eventLabel = ev.event || (fallbackKind && fallbackKind !== "기타" ? fallbackKind : "경조사");
   const map = {
     "이름": name, "성함": name, "호칭": greeting, "소속": sub,
-    "행사": ev.event || ev.kind || "경조사",
+    "행사": eventLabel,
     "종류": ev.kind || "", "일시": ev.date || "", "날짜": ev.date || "",
     "장소": ev.place || "", "계좌": ev.account || "", "링크": ev.link || "",
     "보낸이": ev.sender || "강명덕", "관계": greeting
@@ -2458,7 +2459,7 @@ function renderHistoryView(all) {
   } else {
     html += logs.map(l => {
       const names = (l.recipients || []).map(r => r.name + (r.sub ? `(${r.sub})` : "")).join(", ") || "(대상 없음)";
-      const fullMsg = fillTemplate(l.rawTemplate || l.message || "", l.recipients[0] || null, getMyEvent()).replace(/\n/g, " ");
+      const fullMsg = fillTemplate(l.rawTemplate || l.message || "", l.recipients[0] || null, getMyEvent(), l.kind).replace(/\n/g, " ");
       return `<div class="item" data-log-id="${escHtml(l.id)}">
         <div class="item-main">
           <div class="item-top">
@@ -2656,7 +2657,7 @@ function renderTemplatesView() {
   </div>`;
 
   html += filtered.map(t => {
-    const filled = fillTemplate(t.body, targetRec, ev);
+    const filled = fillTemplate(t.body, targetRec, ev, t.kind);
     return `<div class="section-card tpl-card" data-tpl-id="${escHtml(t.id)}">
       <div class="section-title">
         <span>${escHtml(t.title)} <span class="tag ${t.type === "thanks" ? "recv" : "rel"}">${t.type === "thanks" ? "답례" : "알림"}</span> <span class="tag sub">${escHtml(t.kind || "기타")}</span>${t.custom ? ' <span class="tag corp">내 템플릿</span>' : ""}</span>
@@ -2692,7 +2693,7 @@ function renderTemplatesView() {
     b.onclick = () => {
       const t = getTemplateById(b.dataset.id);
       if (!t) return;
-      copyText(fillTemplate(t.body, targetRec, ev), "문구를 복사했어요. 문자·카카오톡에 붙여넣으세요.");
+      copyText(fillTemplate(t.body, targetRec, ev, t.kind), "문구를 복사했어요. 문자·카카오톡에 붙여넣으세요.");
     };
   });
   listEl.querySelectorAll(".tpl-send").forEach(b => {
@@ -3223,7 +3224,7 @@ function renderSmsRecipients() {
 function smsMeta() {
   if (!smsState) return {};
   const t = getTemplateById(smsState.templateId);
-  return { type: smsState.type, templateId: smsState.templateId, templateTitle: t ? t.title : "", entryId: smsState.entryId };
+  return { type: smsState.type, templateId: smsState.templateId, templateTitle: t ? t.title : "", kind: t ? t.kind : "", entryId: smsState.entryId };
 }
 function recordSendLog(batchId, channel, recipient, rawMsg, meta) {
   meta = meta || {};
@@ -3232,7 +3233,7 @@ function recordSendLog(batchId, channel, recipient, rawMsg, meta) {
     log = {
       id: batchId, ts: new Date().toISOString(), date: isoDate(new Date()),
       type: meta.type || "notice", channel: channel, channels: [channel],
-      templateId: meta.templateId || "", templateTitle: meta.templateTitle || "",
+      templateId: meta.templateId || "", templateTitle: meta.templateTitle || "", kind: meta.kind || "",
       recipients: [], rawTemplate: rawMsg || "", entryId: meta.entryId || "", memo: ""
     };
   }
@@ -3255,16 +3256,19 @@ function updateSmsPreview() {
   if (!smsState.recipients.length) { box.textContent = "받는 분을 추가하면 여기에 완성된 문구가 보입니다."; return; }
   const key = smsPreviewKey || smsState.recipients[0];
   const rec = recipientInfo(key);
-  box.textContent = fillTemplate(smsState.message, rec, ev);
+  const tpl0 = getTemplateById(smsState.templateId);
+  box.textContent = fillTemplate(smsState.message, rec, ev, tpl0 ? tpl0.kind : "");
 }
 function refreshSmsAnchors() {
   if (!smsState) return;
   const ev = getMyEvent();
+  const tpl0 = getTemplateById(smsState.templateId);
+  const tplKind = tpl0 ? tpl0.kind : "";
   document.querySelectorAll("#smsRecipients .sms-go").forEach(a => {
     const key = a.dataset.key;
     const rec = recipientInfo(key);
     const phone = digitsOnly(contactPhone(key));
-    const msg = fillTemplate(smsState.message, rec, ev);
+    const msg = fillTemplate(smsState.message, rec, ev, tplKind);
     if (phone) {
       a.href = smsHref(phone, msg);
       a.classList.remove("disabled-link");
@@ -3281,7 +3285,7 @@ function refreshSmsAnchors() {
   if (firstKey) {
     const rec = recipientInfo(firstKey);
     const phone = digitsOnly(contactPhone(firstKey));
-    const msg = fillTemplate(smsState.message, rec, ev);
+    const msg = fillTemplate(smsState.message, rec, ev, tplKind);
     top.href = phone ? smsHref(phone, msg) : "#";
     top.classList.toggle("disabled-link", !phone);
     top.textContent = smsState.recipients.length > 1 ? `📱 문자 보내기 (${rec.name}부터 — 아래 각자 버튼도 사용)` : "📱 문자 보내기";
@@ -3307,7 +3311,8 @@ function exportSmsCsv() {
   smsState.recipients.forEach(key => {
     const rec = recipientInfo(key);
     const phone = rec.phone ? fmtPhone(rec.phone) : "";
-    lines.push([rec.name, rec.sub || "", phone, fillTemplate(smsState.message, rec, ev)].map(csvCell).join(","));
+    const tplCsv = getTemplateById(smsState.templateId);
+    lines.push([rec.name, rec.sub || "", phone, fillTemplate(smsState.message, rec, ev, tplCsv ? tplCsv.kind : "")].map(csvCell).join(","));
   });
   const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   downloadBlob(`경조사_대량문자_${isoDate(new Date())}.csv`, blob);
@@ -3322,7 +3327,7 @@ function openLogDetail(id) {
   if (!log) return;
   const ev = getMyEvent();
   const recsHtml = (log.recipients || []).length ? log.recipients.map(r => {
-    const msg = fillTemplate(log.rawTemplate || log.message || "", r, ev);
+    const msg = fillTemplate(log.rawTemplate || log.message || "", r, ev, log.kind);
     return `<div class="detail-row"><div class="dr-main"><strong>${escHtml(r.name)}</strong>${r.sub ? ` <span class="tag sub">${escHtml(r.sub)}</span>` : ""} <span class="phone-badge">${escHtml(r.phone ? fmtPhone(r.phone) : "연락처 없음")}</span></div>${digitsOnly(r.phone) ? `<a class="btn-primary btn-sm" href="${escHtml(smsHref(r.phone, msg))}">📱 문자</a>` : ""}</div>`;
   }).join("") : '<div class="section-sub">대상 없음</div>';
   document.getElementById("logModalBody").innerHTML = `
@@ -3330,7 +3335,7 @@ function openLogDetail(id) {
     <div class="section-title"><span>받는 분 (${(log.recipients || []).length}명)</span></div>
     ${recsHtml}
     <div class="section-title"><span>보낸 문구</span></div>
-    <div class="tpl-body">${escHtml(fillTemplate(log.rawTemplate || log.message || "", (log.recipients || [])[0] || null, ev))}</div>
+    <div class="tpl-body">${escHtml(fillTemplate(log.rawTemplate || log.message || "", (log.recipients || [])[0] || null, ev, log.kind))}</div>
     <div class="modal-actions">
       <button type="button" class="btn-primary btn-sm" id="logResendBtn">📱 다시 보내기</button>
       <button type="button" class="btn-ghost btn-sm" id="logCopyBtn">📋 복사</button>
@@ -3340,7 +3345,7 @@ function openLogDetail(id) {
     closeModal("logModal");
     openSmsComposer({ type: log.type, templateId: log.templateId, message: log.rawTemplate || log.message, recipientKeys: (log.recipients || []).map(r => r.key), entryId: log.entryId });
   };
-  document.getElementById("logCopyBtn").onclick = () => copyText(fillTemplate(log.rawTemplate || log.message || "", (log.recipients || [])[0] || null, ev), "문구를 복사했어요.");
+  document.getElementById("logCopyBtn").onclick = () => copyText(fillTemplate(log.rawTemplate || log.message || "", (log.recipients || [])[0] || null, ev, log.kind), "문구를 복사했어요.");
   openModal("logModal");
 }
 
